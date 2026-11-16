@@ -2976,3 +2976,23 @@ degrades to the base padding instead of to an invalid declaration.
 **Gate 41** pins the rule's existence, that it is scoped to the marker, that it ADDS the window
 pad to the caption, and that the unconditional web rule still pads all four sides. All three
 plants fail it with distinct messages.
+
+
+## D88 — The host's glyphs use round caps and joins, not butt/miter
+
+**Decision.** The cap and join values in `docs/research/icon-philosophy.md` (§4.3) are
+corrected to `round / round`. No theme rule changes: the theme still draws no UI icon (D48)
+and still does not touch host ink (§4.2).
+
+**Why.** Every one of the 204 `<symbol>` elements in the sprite declares
+`stroke-linecap="round" stroke-linejoin="round"`, read twice: in the 0.2.2-rc.3 bundle source
+(the `svg()` template that builds each symbol) and again on the live DOM after boot.
+
+**Why the earlier number was wrong.** The referencing element — `<svg data-icon="dsw-icon-…">`
+— declares no caps at all, so a computed-style read of *it* returns the initial `butt`. The
+attribute lives on the `<symbol>`, one level down, inside the `<use>` clone. The earlier pass
+measured the element that points at the glyph instead of the glyph, the same class of mistake
+as L113.
+
+**Consequence for anyone drawing one.** Match `round/round`, 1px stroke, 16-unit grid. Nothing
+in the shipped CSS changes.

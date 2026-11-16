@@ -113,7 +113,7 @@ Not the published one. Concretely, for this host:
 viewBox     0 0 16 16          (not 24)
 render      16 px              (14 acceptable in dense rows)
 stroke      1 px               (1.3 inside the Settings dialog only)
-caps/joins  butt / miter
+caps/joins  round / round      (see §8.6 - the earlier butt/miter reading was wrong)
 colour      currentColor       (never a literal — gate 15)
 style       outline            filled only as an accent inside the outline
 size        ~1.0–1.15× adjacent text size (measured median 1.14, drift 0px)
@@ -239,9 +239,98 @@ one UI artefact this theme owns.
 **P2 — the reference is icon-sparse; keep it that way.** No feature should gain icons.
 If a future surface needs one, §6 is the gate.
 
-**No action — the host's icons.** Already correct: `currentColor`, one grid, one dominant
-stroke, butt/miter. The theme inherits a better system than it could draw, and the right
-move is to stay out of its way.
+**No action - the host's icons.** Already correct: `currentColor`, one grid, one dominant
+stroke, round caps and joins. The theme inherits a better system than it could draw, and
+the right move is to stay out of its way. The 2026-11-17 census (§8) confirms the system
+and adds one rule the earlier pass missed: the two weights are a *hierarchy*, so they must
+not be flattened.
+
+---
+
+## 8. The census, 2026-11-17
+
+§3 measured the system from a screen. This section counts it from the DOM, because the
+question "should we draw custom icons?" turns on how many glyphs the shell actually
+reaches - and that number was never measured.
+
+**Method.** A throwaway profile copied from the shipped `web` template
+(`--from-default-profile`), DSH 0.2.2-rc.3, headless Chrome 157 over CDP at 1600x1000,
+stock bundle with **no theme loaded** - verified first that the theme references no
+`data-icon` attribute and no `svg` selector at all (0 matches in `src/*.js`), so the
+counts do not depend on it. Nine surfaces: Home (new session), Plugins, Automation tasks,
+the five Settings tabs, and one session detail page. "Mounted" below means a `[data-icon]`
+node in the document, including the ones laid out at 0x0 inside collapsed containers.
+
+**The sprite is one indirection, not 200 nodes.** 204 `<symbol>` elements equal 102 icon
+names x 2 weights, held in a single `<svg>` appended directly to `<body>` - outside the
+app root. Each use is `<svg data-icon="dsw-icon-<name>-<weight>" width=16 height=16
+aria-hidden="true"><use href="#..."/></svg>`, and every symbol carries
+`viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"`. The
+weight is a stroke-width on the symbol: **1** for `-regular`, **1.3** for `-medium`
+(100 and 100; the two filled marks carry neither).
+
+| Surface | Mounted | Distinct | 1px | 1.3px |
+|---|---|---|---|---|
+| Home (new session) | 56 | 20 | 53 | 3 |
+| Plugins | 52 | 21 | 50 | 2 |
+| Automation tasks | 50 | 18 | 48 | 2 |
+| Settings - Account | 64 | 24 | 55 | 9 |
+| Settings - General | 75 | 27 | 64 | 11 |
+| Settings - Models | 63 | 23 | 55 | 8 |
+| Settings - Built-in plugins | 95 | 23 | 87 | 8 |
+| Settings - Agent presets | 67 | 24 | 59 | 8 |
+| Session detail | 474 | 34 | 471 | 3 |
+
+**8.1 Most mounted icons are not painted.** On the three surfaces where geometry was
+captured: Home mounts 56 and paints 25 (31 sit at 0x0), Plugins 20 of 52, Automation 18 of
+50. Geometry was not captured for the Settings tabs or the detail page, so their painted
+subset is unmeasured - the table above is mounted counts throughout.
+
+**8.2 The shell's icon surface is ~50 glyphs; a conversation is unbounded.** The detail
+page mounts 474, of which 46 are in the sidebar and 424 are in the transcript - one per
+tool-call row, code chip and copy button. Chrome does not scale with content; the
+transcript does. Any icon budget should be stated against the ~50, not the 474.
+
+**8.3 45 of the 102 names render somewhere; 57 do not.** The 57 (`chevron-left`,
+`trash`, `warning`, `play`, `pause`, `skill`, `goal`, `upload`, ...) need a context this
+pass did not open - a menu, a hover state, the terminal, another page. Defined is not
+reachable, and unreachable is not unused; nothing here justifies treating those 57 as dead.
+
+**8.4 The two weights are a hierarchy, and flattening them would delete it.** Every
+instance of `new-chat` (the primary action), `user` (the account entry) and `plus` (the
+compose affordance) is 1.3px, on every surface where it appears; so is the whole Settings
+tab set (`settings`, `data`, `personalization`, `agent-preset`) and the three theme radios
+(`light`, `dark`, `followsystem`). Everything else is 1px. So the heavier weight is the
+host's existing emphasis signal, already aligned with the accent work in D84 and D77.
+**A global bump to 1.3, which was on the table when this census was commissioned, is
+refuted by it: the whole value of 1.3 is that it is rare.**
+
+**8.5 The sprite survives navigation, and a full reload rebuilds it.** All 204 symbols
+were tagged with a JS property and a `data-probe-id` attribute, then two client-side
+navigations were performed: 204 of 204 kept both tags and the same ids. So the sprite is
+built once outside the app root and route changes do not touch it, while a hard reload
+re-creates it. That makes a glyph swap technically a single write per symbol rather than a
+per-instance rewrite - and still DOM surgery on host output, which §4.2 forbids unless the
+host exposes a hook.
+
+**8.6 Correction: the caps and joins are `round`, not `butt`/`miter`.** §3 and §7 said
+butt/miter. The symbol markup declares `stroke-linecap="round" stroke-linejoin="round"`,
+and it is in the 0.2.2-rc.3 bundle source as well as the live DOM. The earlier reading was
+almost certainly taken from the referencing `<svg data-icon>`, which declares no caps at
+all - measuring the element that points at the glyph instead of the glyph, the same class
+of error as L113. Recorded as D88.
+
+**8.7 What a set would cost, if it were ever drawn.** 45 drawings cover everything seen
+(weight is free - the same geometry at another stroke-width), about 23,500 characters of
+path data, a median of 2 shapes and 18 path commands per glyph, on one 16-unit grid, with
+2 masked symbols and no gradients to re-author. That is small. It is also irrelevant: the
+reason to refuse was never cost, it was that the reference is icon-sparse (§2) and that the
+host already draws a better system than a theme would (§3, §4.2).
+
+**What this changes.** Nothing shipped. D48 stands, §4.2 stands, the Settings gear defect
+in §5.2 is unchanged. The census narrows the open question to one sentence: *the theme
+should not draw, and should not restyle; if it ever restyles, it is by making the
+*background* of an icon do hierarchy work (§4.2), not by touching its stroke.*
 
 ---
 

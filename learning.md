@@ -2358,3 +2358,28 @@ its own conditions hold, as this fix does with the marker.
 shorthand, host + longhands. The single "before" screenshot in the report showed an overlap, and
 on its own that could have been the caption row's overlay being wrong, the frame's height being
 wrong, or a z-index problem. The two extra cases each removed one explanation.
+
+
+## L119
+
+**When a host property has two values, find out what the rarer one means before you flatten it —
+and measure an attribute on the element that carries it.**
+
+I proposed promoting every host glyph from the 1px stroke to the host's own 1.3px "medium"
+weight, as a cheap way to make icons read crisper on the new card tones. It was one attribute
+swap and both symbol sets already existed, so it looked like the cheapest win available. The
+census killed it before a line was written: `new-chat`, `user` and `plus` are 1.3 on every
+single surface, so is the whole Settings tab set, and so are the three theme radios — everything
+else is 1. The heavier weight is the host's emphasis channel, already pointing at the primary
+action, the account entry and the tab you are on. Promoting all 102 glyphs to it would have
+deleted the distinction, not sharpened it.
+
+The general rule this earns: before changing a property that the host uses with two values,
+count how the rarer value is distributed. If it correlates with a role — primary action, current
+selection, the thing you act on — it is a signal, and the signal is the rarity. Flattening is
+not a tune-up; it is a deletion.
+
+The second half is a measurement rule, and it is the same one L113 earned from the other
+direction: caps live on the `<symbol>`, not on the `<svg>` that references it. A computed-style
+read of the referencing element returns `butt` and looks like a real answer. Read the markup
+where the attribute actually is.
