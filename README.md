@@ -17,10 +17,10 @@ restyles what the host already renders.
 
 | File | Contains |
 |---|---|
-| [decision.md](decision.md) | Append-only decisions (D1–D90): what was chosen and why, including the rejected options |
+| [decision.md](decision.md) | Append-only decisions (D1–D91): what was chosen and why, including the rejected options |
 | [architecture.md](architecture.md) | Contracts and boundaries: the plugin shape, the boot audit's failure states, DOM-reachability facts (A1–A12), module structure, profile state, the verification harness, the design-language contract (§9) |
 | [flow.md](flow.md) | Runnable sequences: add a feature, the Chrome-before-the-app loop, diagnose "loaded but nothing happened", recover from a boot failure, the isolated-profile test loop, audit a convention (§8) |
-| [learning.md](learning.md) | What cost time and why (L1–L121), including the mistakes |
+| [learning.md](learning.md) | What cost time and why (L1–L122), including the mistakes |
 | [docs/research/bento-language-audit.md](docs/research/bento-language-audit.md) | What the theme implements against what the bento idiom requires, measured, tiered P0/P1/P2, with sources |
 | [docs/research/icon-philosophy.md](docs/research/icon-philosophy.md) | What icons do in a bento composition, the host's measured icon system, the 2026-11-17 DOM census across nine surfaces (102 glyphs defined, 45 reached, and the two weights as a hierarchy), and the rule that this theme draws none in the UI (D48) |
 | [docs/research/animation-inventory.md](docs/research/animation-inventory.md) | Every place the harness animates: 14 shell `@keyframes`, 37 shell motion rules, 179 component-layer declarations across 31 packages, the two disconnected token systems, reduced-motion coverage, and what CSS can and cannot reach |
@@ -57,6 +57,7 @@ assets/*.woff2             Inter + JetBrains Mono, latin subset, OFL 1.1
 tools/make-fontdata.mjs    assets/*.woff2 -> src/14-fontdata.js
 build.mjs                  concatenates src/*.js -> client.js
 verify.mjs                 43 pre-install checks
+tools/reach.mjs            boots the app and reports which rules reach it (reach.json)
 ```
 
 `client.js` is generated. Edit `src/*.js`, then `npm run build`. If you touched

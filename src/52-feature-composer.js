@@ -38,19 +38,8 @@
  * order. Measured with the first version: the computed gap stayed 8px - our own token
  * fallback - so the rule appeared to be working while actually doing nothing. Repeating
  * the attribute raises it above the host's without !important. */
-html[${ROOT_ATTR}] [data-composer-stats][data-composer-stats] {
-  gap: calc(var(--dsh-bento-gap) + 4px);
-  padding-block: 2px;
-}
-
-html[${ROOT_ATTR}] [data-composer-stats] [class*="pill"] {
-  gap: 7px;
-  padding: 3px 8px;
-}
-
-html[${ROOT_ATTR}] [data-composer-stats] [class*="sep"] {
-  margin-inline: 2px;
-}
+/* The stats-strip rules that used to sit here were removed (D91): they targeted
+ * [data-composer-stats], which the 0.2.2 host no longer emits. */
 
 /* The composer seat's own bottom inset. Measured: the strip sat flush against the card's
    lower edge, so the last row of text had no breathing room below it. */

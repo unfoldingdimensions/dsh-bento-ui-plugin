@@ -3090,3 +3090,46 @@ empty list to appear, which this profile cannot produce without changing the use
 **Gate 43** holds the transparent-not-a-colour rule, the section scoping, and the empty title's
 token and weight with its colour untouched. Three plants fail it with distinct messages: a
 colour painted on the page, the section scope dropped, the title back at 400.
+
+## D91 — Reach is measured on the app, not asserted from the source
+
+**Decision.** `tools/reach.mjs` is now the answer to "does this stylesheet reach anything?".
+It boots its own throwaway profile, walks the app through a state matrix in both themes at three
+widths, and reports per rule: whether its selector matched, and whether removing it changed a
+computed value where it matched. The three `[data-composer-stats]` rules in the composer
+feature were deleted on its evidence.
+
+**Why.** Every gate in `verify.mjs` reads source text; 47 of them read `src/` and only 3 read
+the built bundle. None of them asked the rendered app whether a selector matched, so a rule
+addressing a hook the host had stopped emitting would pass every gate and paint nothing. That is
+exactly what the stats-strip rules were doing: the host shipped 0.2.2 without `data-composer-stats`
+(measured: zero occurrences of the attribute in the bundle), and the selector matched nothing
+across 34 app states.
+
+**The measurement corrected the target, and that is the finding.** The pass was commissioned as
+"cut the CSS by 40%" against 135,021 chars. That denominator was wrong three ways, all measured:
+
+    source template CSS          135,021 chars
+    of which comments            105,566  (78%)
+    code (declarations)          29,429   chars
+
+    runtime sheet (what the browser holds)  248,631 chars
+    of which comments                        103,510
+    code                                     145,121   (includes the embedded font payload)
+
+So 40% of the *file* could be reached by deleting rationale and 40% of the *runtime sheet* by
+deleting the bundled font - neither is the improvement that was asked for. The provable dead code
+in the declarations was 317 chars. **The CSS is not where the weight is.** The subtraction target
+was replaced by the reach target: 0 rules that cannot match. That target is now measurable, and
+this pass removed the first three.
+
+**What the matrix cannot claim.** 32 of 113 selector lists measured as unmatched, and most are
+app-state artifacts, not dead code: `[data-sidebar-collapsed]` and `[data-windows-titlebar]` need
+a state the rig does not enter, `[data-queue-dock]` and the `Effort` chip only exist while a turn
+is running or queued, and the plugin-detail selectors need a click path the harness does not yet
+take. Only rules whose hook the host no longer emits at all are provable from this run. The honest
+statement of the ceiling: reach is only as complete as the state matrix, and the matrix is the
+work that remains.
+
+**Gate discipline unchanged.** 43 checks still green; none of them referenced the deleted rules,
+which is itself the evidence that a source-reading gate cannot catch a dead selector.

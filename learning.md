@@ -2425,3 +2425,34 @@ The rule: "is anything painted here" is answered by the painted element's own co
 or by the rendered pixels, never by one pseudo. And when a pseudo read says a surface is empty
 while the screenshot says it is not, the screenshot wins - it is the only evidence of what was
 actually composited.
+
+## L122
+
+**A selector-matching oracle cannot answer "does this rule reach anything" on its own, and a
+target measured against the wrong denominator is a target for the wrong work.**
+
+Two corrections were earned the expensive way while building the reach harness.
+
+The first: `querySelectorAll` cannot see a pseudo-element, and it cannot see a state. A sheet
+whose rules are heavily `::after`, `:hover` and `:has(:focus-visible)` reports its painted rules
+as unmatched if the reach test uses the selector verbatim - 51 of 113 looked dead on the first run
+and almost all of them were the card pseudos and the pointer states working exactly as designed.
+The fix is to score reach on a matchable form (pseudo-elements and interaction pseudo-classes
+stripped) and to test effect separately by removing the rule and diffing computed values. Two
+questions, two techniques; conflating them produces a list of "dead" rules that are alive.
+
+The second: the delusional target was "cut the CSS by 40%", measured against 135,021 characters.
+78% of those characters are comments, and the runtime sheet's bulk includes an embedded font. The
+number was real; the denominator was not the thing being improved. Deleting 40% of the file would
+have been deleting the rationale the project runs on, and the gates would have stayed green while
+the theme got less explainable rather than smaller. The code that could be proven dead was 317
+characters.
+
+The rule: before escalating a metric by an order of magnitude, check what the metric is made of.
+A ratio over a file is not a ratio over the work. And when the measurement contradicts the target
+it was commissioned to serve, the measurement is the deliverable - report the composition, replace
+the target with one the data supports, and say plainly which of the two changed.
+
+Appending to these logs: the comments had to be BLANKED with equal-length spaces rather than
+stripped, because the inertness test splices the original text by offset. A parser that removes
+bytes silently invalidates every range it computed.
