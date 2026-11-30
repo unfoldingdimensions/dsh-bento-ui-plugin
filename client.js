@@ -1630,6 +1630,46 @@ html[${ROOT_ATTR}] [${PART_ATTR}="${PART.CENTER}"] [class*="pageBar"]::before {
     transition: none;
   }
 }
+
+/* A FULL PAGE'S OWN BACKGROUND HIDES THE CARD IT SITS ON (D90).
+ *
+ * This shell has two visual languages for full pages. Plugins draws its page container
+ * transparent (measured: rgba(0,0,0,0)), so the column's card shows through. Automation
+ * tasks paints the host base on it (measured: rgb(21,21,23) on section.olCj9W_page), and
+ * because the page box and the card are the same rect - page 1270x872 at 296,16, the column
+ * 1286x888 at 288,8 with an 8px pad - that fill covers the card exactly. The page then reads
+ * as a flat panel with square corners, and the bento grid stops at the sidebar.
+ *
+ * Found on the empty Automation page, but the defect is the surface, not the emptiness: it is
+ * there whether or not the page has rows.
+ *
+ * The fix is one declaration and no colour - transparent, so whatever the column paints is
+ * what the page shows, in both themes. Scoping to 'section' is load-bearing: the class
+ * substring also matches the page bar, which legitimately paints its own fill (D85) and is
+ * the only thing masking scrolled content under a sticky header.
+ *
+ * Counted on the live app: exactly 1 match on each of the two full pages, and the page that
+ * was already transparent is unchanged by it. */
+html[${ROOT_ATTR}] [${PART_ATTR}="${PART.CENTER}"] section[class*="_page"] {
+  background: transparent;
+}
+
+/* AN EMPTY PAGE STATES ITS CASE IN THE BOARD'S TYPE (D90).
+ *
+ * The empty state's title is an h2 the host draws at 14/400 in the muted label colour - the
+ * same size and weight as the hint under it - so the card says "No active automation tasks"
+ * as if it were body copy. It is the card's heading, so it takes the section tier of the type
+ * scale: 15/600 (D80 for the scale, D89 for the same argument in Settings).
+ *
+ * The colour is NOT touched. An empty state is meant to be quiet, and the host's muted alias
+ * is what keeps it quiet; only size and weight move.
+ *
+ * Scoped to a direct child h2 of an *_empty container, so a future empty component that nests
+ * a real section heading inside it is not restyled by accident. Counted on the live app: 1. */
+html[${ROOT_ATTR}] [${PART_ATTR}="${PART.CENTER}"] [class*="_empty"] > h2 {
+  font-size: var(--dsh-bento-text-section);
+  font-weight: 600;
+}
 `;
 
     FEATURES.push({

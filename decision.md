@@ -3044,3 +3044,49 @@ and restating it would only move a value the host already got right.
 **Gate 42** holds the token, both rules' shape, 500-not-600, and the heading rule's row
 exclusion. Three plants fail it with distinct messages: token removed, row weight at 600, and
 the heading scoping dropped.
+
+## D90 — A full page paints nothing, so it shows the card it sits on
+
+**Decision.** Two rules in the page feature, no new token, no colour:
+
+    html[ROOT] [part="center"] section[class*="_page"] { background: transparent; }
+    html[ROOT] [part="center"] [class*="_empty"] > h2   { font-size: var(--dsh-bento-text-section);
+                                                         font-weight: 600; }
+
+**Why the surface.** This shell draws full pages two ways. Plugins draws its page container
+transparent, so the column's card shows through. Automation tasks paints the host base on it
+(measured: rgb(21,21,23) on section.olCj9W_page) - and because the page and the card are the
+same rect, that fill covers the card exactly and the bento grid stops at the sidebar:
+
+    column   1286x888 at 288,8   padding 8
+    page     1270x872 at 296,16  = the column's content box = the card's rect
+
+Found on the empty Automation page, but the defect is the surface, not the emptiness: it is
+there whether or not the page has rows.
+
+**Transparent, not the card tone.** Painting var(--dsh-bento-card) on the page would freeze it
+to one theme's surface, and the moment the card tone changes the page becomes the thing that is
+out of step. Transparent asks the column to keep owning the surface in both themes.
+
+**Naming `section` is load-bearing.** The same class substring also matches the page bar, which
+legitimately paints its own fill (D85) and is the only thing masking scrolled content under a
+sticky header. A wildcard rule would blank that and let rows scroll visibly under the bar.
+
+**Why the empty title.** The empty state's heading is an h2 the host draws at 14/400 in the
+muted label colour - the same size and weight as the hint under it - so the card states "No
+active automation tasks" as if it were body copy. It is the card's heading, so it takes the
+section tier (15/600) on the same argument D89 used in Settings. The colour is NOT touched: an
+empty state is meant to be quiet, and the host's muted alias is what keeps it quiet.
+
+**Counted on the live app:** exactly 1 page section on each full page (the second was already
+transparent and is unchanged), and 1 empty h2. The session view matches neither selector.
+
+**Not done, deliberately.** Loading states were not touched: no skeleton element appeared in an
+isolated profile across roughly two seconds of polling while a session opened, so there was
+nothing to measure and a rule written without a measurement is a guess. The other empty
+components in the bundle (eleven class families) need an empty workspace, an empty search or an
+empty list to appear, which this profile cannot produce without changing the user's own data.
+
+**Gate 43** holds the transparent-not-a-colour rule, the section scoping, and the empty title's
+token and weight with its colour untouched. Three plants fail it with distinct messages: a
+colour painted on the page, the section scope dropped, the title back at 400.

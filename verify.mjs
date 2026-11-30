@@ -1491,6 +1491,57 @@ check('settings type: the same two roles carry one value in every section', () =
   }
   return 'section headings 15/600 and row titles 14/500 in all four sections, scoped off row titles';
 });
+check('page surface: a full page paints nothing, and an empty page titles at the section tier', () => {
+  // D90. Found on the empty Automation page: the page container painted the host base on top
+  // of the column's card, and because the page box and the card are the same rect the card was
+  // covered exactly - rounded grid on one side, flat square panel on the other.
+  //
+  // Two rules, and the gate holds the parts that fail silently:
+  //   1. the page rule must be TRANSPARENT, not a colour: any literal or alias fill would freeze
+  //      the page to one theme's surface and drift from the card it sits on
+  //   2. it must name `section`, because the same class substring matches the page bar, whose
+  //      own fill is the only thing masking scrolled content under a sticky header (D85)
+  //   3. the empty title must take the section TOKEN and must not touch colour - an empty state
+  //      stays muted by design
+  const css = readFileSync(join(root, 'src', '48-feature-pages.js'), 'utf8');
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const blocks = [...code.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    sel: m[1].replace(/\s+/g, ' ').trim(),
+    body: m[2].replace(/\s+/g, ' ').trim(),
+  }));
+
+  const pageRule = blocks.find((b) => b.sel.includes('section[class*="_page"]') && b.body.includes('background'));
+  if (!pageRule) {
+    throw new Error('no page-surface rule, so a full page can paint the host base over the column card (D90)');
+  }
+  if (!/background:\s*transparent/.test(pageRule.body)) {
+    throw new Error('the page surface is not transparent, so the page stops matching the card it sits on (D90)');
+  }
+  if (/background[^;]*:\s*(#|rgb|var\(--dsw-alias)/.test(pageRule.body)) {
+    throw new Error('the page surface paints a colour instead of nothing, which freezes it to one theme surface (D90)');
+  }
+  if (!pageRule.sel.includes('section')) {
+    throw new Error('the page rule is not scoped to sections, so it also blanks the page bar that masks scrolled content (D85/D90)');
+  }
+
+  const emptyRule = blocks.find((b) => b.sel.includes('[class*="_empty"]') && b.body.includes('font-size'));
+  if (!emptyRule) {
+    throw new Error('no empty-state title rule, so an empty page titles at the host 14/400 body size (D90)');
+  }
+  if (!emptyRule.sel.includes('> h2')) {
+    throw new Error('the empty-state rule does not name a direct child h2, so it could restyle nested headings (D90)');
+  }
+  if (!/font-size:\s*var\(--dsh-bento-text-section\)/.test(emptyRule.body)) {
+    throw new Error('the empty-state title does not use the section token (D80/D90)');
+  }
+  if (!/font-weight:\s*600/.test(emptyRule.body)) {
+    throw new Error('the empty-state title is not at 600, so it still reads as body copy (D90)');
+  }
+  if (/color:/.test(emptyRule.body)) {
+    throw new Error('the empty-state rule sets a colour, but an empty state stays muted by design (D90)');
+  }
+  return 'page surface transparent, empty title at the section tier and still muted';
+});
 const results = await runAll();
 
 for (const entry of results) {

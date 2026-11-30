@@ -2408,3 +2408,20 @@ needs arrives as an argument. `find`, `CSS`, `name`, `status`, `top`, `length`, 
 
 The tell, and it is worth more than the rule: when a probe reports that NOTHING matched, or
 that the change made NO difference at all, check the probe before believing it about the page.
+
+## L121
+
+**A computed-style read of one pseudo-element is evidence about that pseudo-element, and nothing
+more.**
+
+Chasing why the Automation page looked flat, I read the centre column's ::before and got
+transparent, radius 0, inset auto - and concluded the theme paints no card there, which would
+have sent me looking for the wrong fix. The rendered screenshot showed the card plainly: rounded,
+edged, with the canvas around it. The card is painted somewhere other than that pseudo, and I
+never needed to identify where - the measurement that decided the fix was the page element's own
+rect against the column's, which showed both occupy the same box, 1270x872 at 296,16.
+
+The rule: "is anything painted here" is answered by the painted element's own computed background
+or by the rendered pixels, never by one pseudo. And when a pseudo read says a surface is empty
+while the screenshot says it is not, the screenshot wins - it is the only evidence of what was
+actually composited.
