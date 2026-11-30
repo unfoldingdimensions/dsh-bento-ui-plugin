@@ -17,10 +17,10 @@ restyles what the host already renders.
 
 | File | Contains |
 |---|---|
-| [decision.md](decision.md) | Append-only decisions (D1–D88): what was chosen and why, including the rejected options |
+| [decision.md](decision.md) | Append-only decisions (D1–D89): what was chosen and why, including the rejected options |
 | [architecture.md](architecture.md) | Contracts and boundaries: the plugin shape, the boot audit's failure states, DOM-reachability facts (A1–A12), module structure, profile state, the verification harness, the design-language contract (§9) |
 | [flow.md](flow.md) | Runnable sequences: add a feature, the Chrome-before-the-app loop, diagnose "loaded but nothing happened", recover from a boot failure, the isolated-profile test loop, audit a convention (§8) |
-| [learning.md](learning.md) | What cost time and why (L1–L119), including the mistakes |
+| [learning.md](learning.md) | What cost time and why (L1–L120), including the mistakes |
 | [docs/research/bento-language-audit.md](docs/research/bento-language-audit.md) | What the theme implements against what the bento idiom requires, measured, tiered P0/P1/P2, with sources |
 | [docs/research/icon-philosophy.md](docs/research/icon-philosophy.md) | What icons do in a bento composition, the host's measured icon system, the 2026-11-17 DOM census across nine surfaces (102 glyphs defined, 45 reached, and the two weights as a hierarchy), and the rule that this theme draws none in the UI (D48) |
 | [docs/research/animation-inventory.md](docs/research/animation-inventory.md) | Every place the harness animates: 14 shell `@keyframes`, 37 shell motion rules, 179 component-layer declarations across 31 packages, the two disconnected token systems, reduced-motion coverage, and what CSS can and cannot reach |
@@ -56,7 +56,7 @@ src/99-footer.js           translator, apply(), exports
 assets/*.woff2             Inter + JetBrains Mono, latin subset, OFL 1.1
 tools/make-fontdata.mjs    assets/*.woff2 -> src/14-fontdata.js
 build.mjs                  concatenates src/*.js -> client.js
-verify.mjs                 41 pre-install checks
+verify.mjs                 42 pre-install checks
 ```
 
 `client.js` is generated. Edit `src/*.js`, then `npm run build`. If you touched
@@ -600,10 +600,13 @@ labels do not move (`titleX`/`titleY` identical before and after).
 
 **Known limits, stated plainly:**
 
-- Only the General section's rows are restyled. The Models, Built-in plugins,
-  Agent presets and Remote Access sections keep their own internal rules and
-  controls; the redesign reaches them as a *surface* (canvas + card) but not at
-  row level. That is deliberate — those sections' rows are not uniform.
+- Settings rows and cards are uniform in GEOMETRY and TYPE across all four
+  content sections, but their internal controls are still the host's: a card's
+  own padding, footer, badges and switches keep the host's values. Measured
+  2026-11-30, before D89: every row and card already carried the 16px radius and
+  the same hover fill; what differed was the type (16/500 and 18/600 headings,
+  14/400 and 15/600 row titles), which D89 normalised. Coherence, not uniformity:
+  the four sections keep their own layouts, and that is deliberate.
 - Not verified: the desktop app itself. The bundle the desktop profile resolves is
   the current one, but a running page keeps the module generation it booted with,
   so the user must reload before the change is visible.
@@ -674,7 +677,7 @@ half now imports and exports exactly as the working themes do, and
 
 ### Regression guard
 
-`node verify.mjs` runs 41 checks before any install and exits non-zero on
+`node verify.mjs` runs 42 checks before any install and exits non-zero on
 failure. Both original failure modes were proved by planting them: a missing
 `main` is reported, and a host half that throws on import is reported cleanly
 instead of crashing the checker itself.

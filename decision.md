@@ -2996,3 +2996,51 @@ as L113.
 
 **Consequence for anyone drawing one.** Match `round/round`, 1px stroke, 16-unit grid. Nothing
 in the shipped CSS changes.
+
+## D89 — Settings rows and headings carry one type value per role, in every section
+
+**Decision.** Two rules in the settings feature and one new token
+(`--dsh-bento-text-row: 14px`):
+
+    section heading   h2, *_heading, and any *_title NOT inside a row or a list item
+                      15px / 600
+    row / card title  *_cardName, *_cardTitle, *_rowName, *_row > *_title
+                      14px / 500
+
+The h3 group heads are deliberately left alone.
+
+**Why.** Measured on the live Settings modal on 2026-11-30, before the change:
+
+    section heading   h2  16/500 Models, 18/600 Built-in plugins, 18/600 Agent presets;
+                          General's only heading was a 14/400 div
+    row / card title      14/400 General (9 rows), 14/500 Models (2) and plugins (29),
+                          15/600 Agent presets (4)
+
+The GEOMETRY was already uniform - every row and card carried the 16px radius and answered
+hover with the same rgba fill - so the row treatment the other three sections were missing was
+never the box. It was the label. Two roles were being drawn three ways, because each section is
+its own host component and each one made its own choice.
+
+**500, never 600, for the row.** 600 is this theme's selection signal (D77). A row title that
+is already 600 makes a selected row indistinguishable by weight, which is a worse defect than
+the inconsistency being fixed. 500 is also what two of the three sections already used, so this
+adopts the existing majority value rather than inventing one.
+
+**Match counts, and why the scoping is load-bearing.** Counted on the live modal before the
+rules were written: the heading selector matches exactly 1 element in each of the four sections
+and 0 in Account; the row selector matches 10 / 2 / 29 / 4 and 0 in Account. The heading
+selector excludes anything inside `[class*="_row"]` or `li`, and that clause is the only
+thing keeping it off General's ten row titles - without it they all become 15/600 headings.
+
+**What it looks like.** Built-in plugins and Agent presets headings drop 18 to 15; Models rises
+16 to 15; General's "Appearance" rises 14/400 to 15/600 and reads as a heading for the first
+time. Agent presets card names drop 15/600 to 14/500; General's rows rise 14/400 to 14/500.
+Both themes, verified after a reload on the rebuilt bundle.
+
+**Group heads keep the host's values.** The h3 heads (Built-in / Custom) are already 12/600
+uppercase with 0.72px tracking - the eyebrow idiom D80 adopted. There was nothing to correct,
+and restating it would only move a value the host already got right.
+
+**Gate 42** holds the token, both rules' shape, 500-not-600, and the heading rule's row
+exclusion. Three plants fail it with distinct messages: token removed, row weight at 600, and
+the heading scoping dropped.

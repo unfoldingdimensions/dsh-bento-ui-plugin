@@ -177,6 +177,7 @@ html[${ROOT_ATTR}] {
    * same number typed twice, which is the defect D45 had to be corrected for. */
   --dsh-bento-text-title: 26px;
   --dsh-bento-text-section: 15px;
+  --dsh-bento-text-row: 14px;
   --dsh-bento-text-eyebrow: 11px;
   --dsh-bento-tracking-title: -0.025em;
   --dsh-bento-tracking-eyebrow: 0.06em;

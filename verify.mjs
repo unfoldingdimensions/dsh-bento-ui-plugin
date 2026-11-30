@@ -1429,6 +1429,68 @@ check('windows caption: the frame keeps the host caption height above its window
   }
   return 'caption reserved above the window pad on Windows; web padding unchanged';
 });
+check('settings type: the same two roles carry one value in every section', () => {
+  // D89. Measured on the live Settings modal across the four content sections: the geometry
+  // was already uniform (16px radius, same hover fill on every row and card), but the type was
+  // not, because each section is its own host component:
+  //
+  //   section heading   h2  16/500 Models, 18/600 Built-in plugins, 18/600 Agent presets,
+  //                         General's only heading a 14/400 div
+  //   row/card title        14/400 General (9), 14/500 Models (2) + plugins (29), 15/600 presets (4)
+  //
+  // The gate holds the three things that fail silently if they drift:
+  //   1. the row size is a TOKEN, not a literal at the call site (the D45 defect class)
+  //   2. the row weight is 500 and never 600 - 600 is the selection signal (D77), so a 600
+  //      row title would make a selected row indistinguishable by weight
+  //   3. the heading rule stays scoped AWAY from row titles, or it would restyle all ten of
+  //      General's titles as 15/600 headings
+  const tokens = readFileSync(join(root, 'src', '15-tokens.js'), 'utf8');
+  const tokenCode = tokens.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  if (!/--dsh-bento-text-row:\s*14px/.test(tokenCode)) {
+    throw new Error('no --dsh-bento-text-row token, so the row size would be typed at the call site (D89)');
+  }
+
+  const css = readFileSync(join(root, 'src', '50-feature-settings.js'), 'utf8');
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const blocks = [...code.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    sel: m[1].replace(/\s+/g, ' ').trim(),
+    body: m[2].replace(/\s+/g, ' ').trim(),
+  }));
+
+  const heading = blocks.find((b) => b.sel.includes('settings.section') && b.body.includes('--dsh-bento-text-section'));
+  if (!heading) {
+    throw new Error('no section-heading rule inside the settings board, so the four sections keep 16/500 and 18/600 (D89)');
+  }
+  if (!/\bh2\b/.test(heading.sel)) {
+    throw new Error('the heading rule does not name h2, so the section headings it exists for are not matched (D89)');
+  }
+  if (!/:not\(\[class\*="_row"\] \*\)/.test(heading.sel)) {
+    throw new Error('the heading rule is not excluded from row titles, so General\'s ten row titles become 15/600 headings (D89)');
+  }
+  if (!/font-weight:\s*600/.test(heading.body)) {
+    throw new Error('the section heading is not at 600, so it does not match the type scale (D80/D89)');
+  }
+  if (/font-size:\s*\d/.test(heading.body)) {
+    throw new Error('the heading uses a literal font-size instead of the section token (D45/D89)');
+  }
+
+  const row = blocks.find((b) => b.sel.includes('settings.section') && b.body.includes('--dsh-bento-text-row'));
+  if (!row) {
+    throw new Error('no row-title rule using the row token, so General stays at 14/400 and the presets at 15/600 (D89)');
+  }
+  for (const hook of ['_cardName', '_cardTitle', '_rowName', '_row']) {
+    if (!row.sel.includes(hook)) {
+      throw new Error('the row rule is missing the ' + hook + ' hook, so one section keeps its own title weight (D89)');
+    }
+  }
+  if (/font-weight:\s*600/.test(row.body)) {
+    throw new Error('the row title is at 600, which is the selection weight (D77), so a selected row can no longer be told apart by weight (D89)');
+  }
+  if (!/font-weight:\s*500/.test(row.body)) {
+    throw new Error('the row title is not at 500, so the sections still disagree (D89)');
+  }
+  return 'section headings 15/600 and row titles 14/500 in all four sections, scoped off row titles';
+});
 const results = await runAll();
 
 for (const entry of results) {

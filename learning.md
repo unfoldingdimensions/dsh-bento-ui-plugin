@@ -2383,3 +2383,28 @@ The second half is a measurement rule, and it is the same one L113 earned from t
 direction: caps live on the `<symbol>`, not on the `<svg>` that references it. A computed-style
 read of the referencing element returns `butt` and looks like a real answer. Read the markup
 where the attribute actually is.
+
+## L120
+
+**A page-evaluated probe can call a browser global instead of your own helper, and the result
+still looks like a measurement.**
+
+Two probes for the Settings typography were wrong before they were right, and neither raised an
+error I would have noticed on its own.
+
+The first called a module-level helper named `find` from inside the function I stringify into
+the page. Page scope has `Window.find`, so every lookup ran the browser's in-page search,
+returned nothing, and the probe reported "not found" for all six selectors. That reads exactly
+like "the host markup changed". The second assigned the stylesheet from a constant named `CSS`;
+page scope has `window.CSS`, so the injected style element received `[object Object]`, painted
+nothing, and the before and after measurements were identical - which reads exactly like "the
+rule has no effect".
+
+The cost was two full measurement rounds, plus a real risk of concluding the host had changed
+when it had not. The rule that avoids it: a function sent to Runtime.evaluate must be
+SELF-CONTAINED - no helper from the module, no constant from the module - and everything it
+needs arrives as an argument. `find`, `CSS`, `name`, `status`, `top`, `length`, `close`,
+`focus`, `origin` are all page globals; assume any short identifier might be.
+
+The tell, and it is worth more than the rule: when a probe reports that NOTHING matched, or
+that the change made NO difference at all, check the probe before believing it about the page.

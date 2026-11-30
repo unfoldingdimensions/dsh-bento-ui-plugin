@@ -248,6 +248,7 @@ html[${ROOT_ATTR}] {
    * same number typed twice, which is the defect D45 had to be corrected for. */
   --dsh-bento-text-title: 26px;
   --dsh-bento-text-section: 15px;
+  --dsh-bento-text-row: 14px;
   --dsh-bento-text-eyebrow: 11px;
   --dsh-bento-tracking-title: -0.025em;
   --dsh-bento-tracking-eyebrow: 0.06em;
@@ -2659,6 +2660,48 @@ html[${ROOT_ATTR}] [data-shortcut-modal="settings"] [data-slot="settings.section
  * and the shrink agreement are both present. */
 html[${ROOT_ATTR}] [data-shortcut-modal="settings"] [data-slot="settings.general.item"] > *:has(*) [class*="cubeRow"] {
   flex-wrap: nowrap;
+}
+
+/* THE SAME TWO ROLES, DRAWN THREE WAYS (D89).
+ *
+ * Measured across the four content sections before this block existed: the GEOMETRY was
+ * already uniform - every row and card on the board carries the 16px radius and answers
+ * hover with the same rgba fill - but the TYPE was not, because each section is its own
+ * host component and each one made its own choice:
+ *
+ *   section heading   h2  16/500 Models, 18/600 Built-in plugins, 18/600 Agent presets,
+ *                         and General draws its only heading as a 14/400 div
+ *   row/card title        14/400 General (9 rows), 14/500 Models (2) and plugins (29),
+ *                         15/600 Agent presets (4)
+ *
+ * So the row treatment the other sections were missing was never the box; it was the
+ * label. One role gets one value here.
+ *
+ * 500 FOR THE ROW, NEVER 600. 600 is this theme's selection signal (D77), so a row title
+ * that is already 600 would make a selected row indistinguishable by weight. 500 is also
+ * what two of the three sections already use, which makes it the existing majority value
+ * rather than a new one.
+ *
+ * THE HEADING RULE IS SCOPED TO HEADINGS, NOT TO ROWS. It matches h2, any *_heading, and
+ * any *_title that is NOT inside a row or a list item - which reaches General's div
+ * heading without touching its ten row titles. Counted on the live modal: exactly 1 match
+ * in each of the four sections, 0 in Account, and it does not touch the h3 group heads.
+ *
+ * THE ROW RULE MATCHES FOUR HOOKS because the sections name their titles differently:
+ * General's *_row > *_title, Models' *_rowName, and the two card grids' *_cardTitle and
+ * *_cardName. Counted on the live modal: 10 / 2 / 29 / 4, and 0 in Account.
+ *
+ * GROUP HEADS ARE LEFT ALONE. The h3 heads (Built-in / Custom) are already an eyebrow -
+ * 12/600 uppercase, 0.72px tracking - which is the idiom D80 adopted. There is nothing to
+ * correct there, and restating it would only move a value the host already got right. */
+html[${ROOT_ATTR}] [data-shortcut-modal="settings"] [data-slot="settings.section"] :is(h2, [class*="_heading"], [class*="_title"]:not([class*="_row"] *):not(li *)) {
+  font-size: var(--dsh-bento-text-section);
+  font-weight: 600;
+}
+
+html[${ROOT_ATTR}] [data-shortcut-modal="settings"] [data-slot="settings.section"] :is(li [class*="_cardName"], li [class*="_cardTitle"], li [class*="_rowName"], [class*="_row"] [class*="_title"]) {
+  font-size: var(--dsh-bento-text-row);
+  font-weight: 500;
 }
 `;
 
